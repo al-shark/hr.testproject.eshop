@@ -1,0 +1,92 @@
+@model Hr.TestProject.Eshop.Models.Order
+
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<h1>Order Details</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4>Order #@Html.DisplayFor(model => model.Id)</h4>
+                @{
+                    string badgeClass = Model.OrderStatus.Name.ToLower() switch
+                    {
+                        "new" => "bg-secondary",
+                        "confirmed" => "bg-warning text-dark", 
+                        "completed" => "bg-success",
+                        "cancelled" => "bg-danger",
+                        _ => "bg-secondary"
+                    };
+                }
+                <span class="badge @badgeClass fs-6">
+                    @Html.DisplayFor(model => model.OrderStatus.Name)
+                </span>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Customer</dt>
+                    <dd class="col-sm-9">
+                        @Html.DisplayFor(model => model.Customer.FirstName) @Html.DisplayFor(model => model.Customer.LastName)
+                        <br><small class="text-muted">@Html.DisplayFor(model => model.Customer.Email)</small>
+                    </dd>
+                    
+                    <dt class="col-sm-3">Order Date</dt>
+                    <dd class="col-sm-9">@Html.DisplayFor(model => model.OrderDate)</dd>
+                    
+                    <dt class="col-sm-3">Total Amount</dt>
+                    <dd class="col-sm-9"><strong>$@Html.DisplayFor(model => model.TotalAmount)</strong></dd>
+                    
+                    <dt class="col-sm-3">Payment Method</dt>
+                    <dd class="col-sm-9">
+                        @Html.DisplayFor(model => model.PaymentMethod.Name)
+                        @if (Model.PaymentMethod.RequiresPrepayment)
+                        {
+                            <span class="badge bg-warning text-dark">Requires Prepayment</span>
+                        }
+                    </dd>
+                    
+                    <dt class="col-sm-3">Delivery Method</dt>
+                    <dd class="col-sm-9">@Html.DisplayFor(model => model.DeliveryMethod.Name)</dd>
+                    
+                    <dt class="col-sm-3">Shipping Address</dt>
+                    <dd class="col-sm-9">@Html.DisplayFor(model => model.ShippingAddress)</dd>
+                </dl>
+                
+                @if (Model.OrderItems.Any())
+                {
+                    <hr />
+                    <h5>Order Items</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Unit Price</th>
+                                    <th>Total Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.OrderItems)
+                                {
+                                    <tr>
+                                        <td>@Html.DisplayFor(modelItem => item.Product.Name)</td>
+                                        <td>@Html.DisplayFor(modelItem => item.Quantity)</td>
+                                        <td>$@Html.DisplayFor(modelItem => item.UnitPrice)</td>
+                                        <td>$@Html.DisplayFor(modelItem => item.TotalPrice)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+            <div class="card-footer">
+                <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+            </div>
+        </div>
+    </div>
+</div>

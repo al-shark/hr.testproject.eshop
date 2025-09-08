@@ -1,0 +1,87 @@
+@model IEnumerable<Hr.TestProject.Eshop.Models.Order>
+
+@{
+    ViewData["Title"] = "Orders";
+}
+
+<h1>Orders</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New Order</a>
+</p>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Order Date</th>
+                <th>Total Amount</th>
+                <th>Payment Method</th>
+                <th>Payment Status</th>
+                <th>Delivery Method</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr class="@(item.OrderStatus.IsCancelled ? "table-danger" : "")">
+                    <td>@Html.DisplayFor(modelItem => item.Id)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Customer.FirstName) @Html.DisplayFor(modelItem => item.Customer.LastName)</td>
+                    <td>@Html.DisplayFor(modelItem => item.OrderDate)</td>
+                    <td>$@Html.DisplayFor(modelItem => item.TotalAmount)</td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.PaymentMethod.Name)
+                        @if (item.PaymentMethod.RequiresPrepayment)
+                        {
+                            <span class="badge bg-warning text-dark">Prepaid</span>
+                        }
+                    </td>
+                    <td>
+                        @{
+                            string paymentBadgeClass = item.PaymentStatus switch
+                            {
+                                Hr.TestProject.Eshop.Models.PaymentStatus.Paid => "bg-success",
+                                Hr.TestProject.Eshop.Models.PaymentStatus.NotPaid => "bg-danger",
+                                Hr.TestProject.Eshop.Models.PaymentStatus.NotRequired => "bg-secondary",
+                                _ => "bg-secondary"
+                            };
+                        }
+                        <span class="badge @paymentBadgeClass">
+                            @Html.DisplayFor(modelItem => item.PaymentStatus)
+                        </span>
+                    </td>
+                    <td>@Html.DisplayFor(modelItem => item.DeliveryMethod.Name)</td>
+                    <td>
+                        @{
+                            string badgeClass = item.OrderStatus.Name.ToLower() switch
+                            {
+                                "new" => "bg-secondary",
+                                "confirmed" => "bg-warning text-dark", 
+                                "completed" => "bg-success",
+                                "cancelled" => "bg-danger",
+                                _ => "bg-secondary"
+                            };
+                        }
+                        <span class="badge @badgeClass">
+                            @Html.DisplayFor(modelItem => item.OrderStatus.Name)
+                        </span>
+                    </td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info btn-sm">Details</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info" role="alert">
+        No orders found. <a asp-action="Create">Create a new order</a> to get started.
+    </div>
+}
