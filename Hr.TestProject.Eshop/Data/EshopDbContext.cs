@@ -1,10 +1,8 @@
 using Hr.TestProject.Eshop.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace Hr.TestProject.Eshop.Data
-{
-    public class EshopDbContext : DbContext
-    {
+namespace Hr.TestProject.Eshop.Data {
+    public class EshopDbContext : DbContext {
         public EshopDbContext(DbContextOptions<EshopDbContext> options) : base(options) {
         }
 
@@ -57,14 +55,14 @@ namespace Hr.TestProject.Eshop.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Seed sample data
-            SeedData(modelBuilder);
+            this.SeedData(modelBuilder);
         }
 
         private void SeedData(ModelBuilder modelBuilder) {
             // Fixed date for consistent seed data across multiple runs
-            var currentDate = new DateTime(2025, 9, 8); // Fixed current date
+            var currentDate = DateTime.Now; // Fixed current date
             var baseDate = currentDate.AddDays(-30); // Start 30 days ago
-            
+
             // Seed PaymentMethods
             modelBuilder.Entity<PaymentMethod>().HasData(
                 new PaymentMethod {
